@@ -1,1 +1,119 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#245c3b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><title>Recur</title></head><body><header><img src="icon-192.png" alt=""> <b>Recur</b><button id="add">＋ Add</button></header><main id="main"></main><nav id="nav"></nav><dialog id="editor"><form id="expense"><h2 id="editTitle">New expense</h2><label>Name<input name="name" required maxlength="150"></label><label>Amount (€)<input name="amount" type="number" min="0" step="0.01" required></label><label>Frequency<select name="freq"><option>monthly</option><option>weekly</option><option>yearly</option><option>daily</option><option>custom</option><option value="once">one-time</option></select></label><div id="custom" hidden><label>Repeat every<input name="interval" type="number" min="1" max="10000" value="1"></label><label>Unit<select name="unit"><option>days</option><option>weeks</option><option selected>months</option><option>years</option></select></label></div><label>Start date (optional)<input name="start" type="date"></label><label><input name="schedule" type="checkbox"> Specify billing schedule</label><div id="billing"></div><label>End date (optional)<input name="end" type="date"></label><label>Cancellation notice (days)<input name="notice" type="number" min="0" max="3650" placeholder="Optional"></label><label>Category<input name="category" list="categories" maxlength="80"><datalist id="categories"><option>Entertainment</option><option>Utilities</option><option>Software</option><option>Insurance</option><option>Fitness</option><option>Other</option></datalist></label><label>Payment source (optional)<select name="sourceChoice" id="sourceChoice"></select></label><label id="newSourceLabel" hidden>New payment source<input name="newSource" maxlength="100" placeholder="e.g. Main bank account, PayPal"></label><label>Website<input name="website" type="url" placeholder="https://"></label><label>Notes<textarea name="notes"></textarea></label><label><input name="variable" type="checkbox"> Variable amount (estimate)</label><div class="actions"><button type="button" id="close">Close</button><button class="primary">Save</button></div></form></dialog><input id="importFile" type="file" accept=".json,application/json" hidden><script src="model.js"></script><script src="backup.js"></script><script src="app.js"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"c0956c55344b4209b38145afac792b84"}'></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#245c3b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/png" href="./icon-192.png?v=1.0.3" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Recur</title>
+  </head>
+  <body>
+    <header>
+      <img src="icon-192.png" alt="" /> <b>Recur</b
+      ><button id="add">＋ Add</button>
+    </header>
+    <main id="main"></main>
+    <nav id="nav"></nav>
+    <dialog id="editor">
+      <form id="expense">
+        <h2 id="editTitle">New expense</h2>
+        <label>Name<input name="name" required maxlength="150" /></label
+        ><label
+          >Amount (€)<input
+            name="amount"
+            type="number"
+            min="0"
+            step="0.01"
+            required /></label
+        ><label
+          >Frequency<select name="freq">
+            <option>monthly</option>
+            <option>weekly</option>
+            <option>yearly</option>
+            <option>daily</option>
+            <option>custom</option>
+            <option value="once">one-time</option>
+          </select></label
+        >
+        <div id="custom" hidden>
+          <label
+            >Repeat every<input
+              name="interval"
+              type="number"
+              min="1"
+              max="10000"
+              value="1" /></label
+          ><label
+            >Unit<select name="unit">
+              <option>days</option>
+              <option>weeks</option>
+              <option selected>months</option>
+              <option>years</option>
+            </select></label
+          >
+        </div>
+        <label>Start date (optional)<input name="start" type="date" /></label
+        ><label
+          ><input name="schedule" type="checkbox" /> Specify billing
+          schedule</label
+        >
+        <div id="billing"></div>
+        <label>End date (optional)<input name="end" type="date" /></label
+        ><label
+          >Category<input
+            name="category"
+            list="categories"
+            maxlength="80"
+          /><datalist id="categories">
+            <option>Entertainment</option>
+            <option>Utilities</option>
+            <option>Software</option>
+            <option>Insurance</option>
+            <option>Fitness</option>
+            <option>Other</option>
+          </datalist></label
+        ><label
+          >Payment source (optional)<select
+            name="sourceChoice"
+            id="sourceChoice"
+          ></select></label
+        ><label id="newSourceLabel" hidden
+          >New payment source<input
+            name="newSource"
+            maxlength="100"
+            placeholder="e.g. Main bank account, PayPal" /></label
+        ><label
+          >Website<input
+            name="website"
+            type="url"
+            placeholder="https://" /></label
+        ><label>Notes<textarea name="notes"></textarea></label
+        ><label
+          ><input name="variable" type="checkbox" /> Variable amount
+          (estimate)</label
+        >
+        <div class="actions">
+          <button type="button" id="close">Close</button
+          ><button class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <input id="importFile" type="file" accept=".json,application/json" hidden />
+    <script src="model.js"></script>
+    <script src="backup.js"></script>
+    <script src="common-backup.js"></script>
+    <script src="app.js"></script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token":"c0956c55344b4209b38145afac792b84"}'
+    ></script>
+  </body>
+</html>
