@@ -1,4 +1,4 @@
-# Recur v1.0.0
+# Recur v1.0.1
 Offline-first recurring expenses PWA. No build step or dependencies.
 
 ## Deploy
@@ -15,3 +15,6 @@ Uses the existing Cloudflare Web Analytics token; no expense data is transmitted
 
 ## Checks
 JavaScript syntax and billing model assertions checked in Node. iOS installation, sharing and visual layout still need device testing.
+
+## v1.0.1
+Expenses are collapsed by default. Tap a name to reveal the original details and actions. Expanded entries remain open during expense-list edits and searches, and reset when navigating away. No database or backup format changes.
