@@ -1,4 +1,4 @@
-# Recur v1.0.1
+# Recur v1.0.2
 Offline-first recurring expenses PWA. No build step or dependencies.
 
 ## Deploy
@@ -18,3 +18,6 @@ JavaScript syntax and billing model assertions checked in Node. iOS installation
 
 ## v1.0.1
 Expenses are collapsed by default. Tap a name to reveal the original details and actions. Expanded entries remain open during expense-list edits and searches, and reset when navigating away. No database or backup format changes.
+
+## v1.0.2
+Optional payment source: choose an existing source or add a name. Sources are reused from existing expenses; unused names are not retained separately. Statistics show weekly, monthly and annual recurring costs by source and can be filtered by source, including scheduled and confirmed payments. Reassigning an expense changes attribution of all its historical payments; no dated source history. Old backups remain compatible; missing sources are treated as not specified. Source names are local data and included in backups.
