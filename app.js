@@ -26,7 +26,9 @@ let page = "home",
   query = "",
   statsYear = new Date().getFullYear();
 const expandedExpenses = new Set();
-let statsSource = "all";
+let categoryPeriod = "monthly",
+  sourcePeriod = "monthly",
+  homeMonthOpen = false;
 const sourceName = (e) => (typeof e.source === "string" ? e.source.trim() : "");
 const sources = () =>
   [...new Set(list().map(sourceName).filter(Boolean))].sort((a, b) =>
@@ -57,11 +59,12 @@ function sourceTotals(expenses) {
   }
   return [...totals].sort((a, b) => b[1] - a[1]);
 }
-function sourceBreakdown() {
-  let totals = sourceTotals(list()),
-    sum = totals.reduce((a, [, v]) => a + v, 0);
-  return `<section class="card"><h2>Recurring cost by payment source</h2>${totals.map(([k, v]) => `<div class="row"><strong>${esc(k === "none" ? "Not specified" : k.slice(7))}</strong><b>${money(v / 12)}/mo</b></div><small>${money((v * 7) / 365.2425)}/week · ${money(v)}/year</small><div class="bar"><i style="width:${sum ? (v / sum) * 100 : 0}%"></i></div>`).join("") || '<p class="muted">No active expenses.</p>'}</section>`;
+function breakdown(title, totals, period, id) {
+  let sum = totals.reduce((a, [, v]) => a + v, 0),
+    factor = { annual: 1, monthly: 1 / 12, weekly: 7 / 365.2425 }[period];
+  return `<section class="card"><h2>${title}</h2><label>Average period<select id="${id}">${["annual", "monthly", "weekly"].map((x) => `<option value="${x}" ${x === period ? "selected" : ""}>${x[0].toUpperCase() + x.slice(1)}</option>`).join("")}</select></label>${totals.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${money(v * factor)}</b></div><div class="bar"><i style="width:${sum ? (v / sum) * 100 : 0}%"></i></div>`).join("") || '<p class="muted">No active expenses.</p>'}</section>`;
 }
+
 const list = () => state.expenses;
 const get = (id) => list().find((e) => e.id === id);
 const attr = (s) => esc(s);
@@ -100,8 +103,9 @@ function paymentRows(ps) {
 function home() {
   let a = annual(),
     t = today(),
-    p = payments(list(), t, addDays(t, 30));
-  return `<h1>Overview</h1><section class="card hero"><small>MONTHLY RECURRING COST</small><div class="big">${money(a / 12)}</div><div class="grid"><div><small>Weekly average</small><h2>${money((a * 7) / 365.2425)}</h2></div><div><small>Yearly average</small><h2>${money(a)}</h2></div></div><small>${list().filter((e) => active(e)).length} active recurring expenses</small></section><section class="card"><h2>Next 30 days · ${money(total(p))}</h2>${paymentRows(p)}</section><p class="muted">Forecasts exclude expenses with unknown billing dates. Recurring averages include them.</p>`;
+    m = t.slice(0, 7) + "-01",
+    p = payments(list(), m, monthEnd(m));
+  return `<h1>Overview</h1><section class="card hero"><small>MONTHLY RECURRING COST</small><div class="big">${money(a / 12)}</div><div class="grid"><div><small>Weekly average</small><h2>${money((a * 7) / 365.2425)}</h2></div><div><small>Yearly average</small><h2>${money(a)}</h2></div></div><small>${list().filter((e) => active(e)).length} active recurring expenses</small></section><details class="card expense-item" id="homeMonth" ${homeMonthOpen ? "open" : ""}><summary><span>This month · ${money(total(p))}</span></summary><div class="expense-detail">${paymentRows(p)}</div></details><p class="muted">Forecasts exclude expenses with unknown billing dates. Recurring averages include them.</p>`;
 }
 function expenses() {
   let shown = list()
@@ -123,7 +127,7 @@ function expenses() {
       ? shown
           .map((e) => {
             let next = occurrences(e, today(), addDays(today(), 3660))[0];
-            return `<details class="card expense-item" data-expense="${attr(e.id)}" ${expandedExpenses.has(e.id) ? "open" : ""}><summary><span>${esc(e.name)}</span></summary><div class="expense-detail"><div class="row"><span class="tag">${status(e)}</span></div><div class="row"><span>${esc(frequency(e))}${e.variable ? " · estimate" : ""}</span><strong>${money(price(e, today()))}</strong></div><p class="muted">${e.category ? esc(e.category) + " · " : ""}${next ? "Next: " + fmt(next) : "No upcoming date known"}${e.end ? " · Ends " + fmt(e.end) : ""}</p>${sourceName(e) ? `<p class="muted">Payment source: ${esc(sourceName(e))}</p>` : ""}${e.notes ? `<p>${esc(e.notes)}</p>` : ""}${/^https?:\/\//i.test(e.website || "") ? `<a href="${attr(e.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ""}<div class="actions">${btn("Edit", "edit", e.id)}${btn("Price change", "price", e.id)}${btn("History", "history", e.id)}${!e.cancelled && e.freq !== "once" ? btn("Cancel", "cancel", e.id) : e.cancelled ? btn("Resume", "resume", e.id) : ""}${btn("Delete", "delete", e.id, 'class="danger"')}</div></div></details>`;
+            return `<details class="card expense-item" data-expense="${attr(e.id)}" ${expandedExpenses.has(e.id) ? "open" : ""}><summary><span>${esc(e.name)} · ${money(price(e, today()) * (e.freq === "once" ? 1 : rate(e)))}${e.freq === "once" ? " once" : "/year"}</span></summary><div class="expense-detail"><div class="row"><span class="tag">${status(e)}</span></div><div class="row"><span>${esc(frequency(e))}${e.variable ? " · estimate" : ""}</span><strong>${money(price(e, today()))}</strong></div><p class="muted">${e.category ? esc(e.category) + " · " : ""}${next ? "Next: " + fmt(next) : "No upcoming date known"}${e.end ? " · Ends " + fmt(e.end) : ""}</p>${sourceName(e) ? `<p class="muted">Payment source: ${esc(sourceName(e))}</p>` : ""}${e.notes ? `<p>${esc(e.notes)}</p>` : ""}${/^https?:\/\//i.test(e.website || "") ? `<a href="${attr(e.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ""}<div class="actions">${btn("Edit", "edit", e.id)}${btn("Price change", "price", e.id)}${btn("History", "history", e.id)}${!e.cancelled && e.freq !== "once" ? btn("Cancel", "cancel", e.id) : e.cancelled ? btn("Resume", "resume", e.id) : ""}${btn("Delete", "delete", e.id, 'class="danger"')}</div></div></details>`;
           })
           .join("")
       : '<section class="card"><p>No expenses here yet.</p></section>'
@@ -152,43 +156,37 @@ function calendar() {
     )}</section><section class="card"><h2>All payments this month</h2>${paymentRows(ps)}</section>`;
 }
 function stats() {
-  if (
-    statsSource !== "all" &&
-    statsSource !== "none" &&
-    !sources().some((n) => "source:" + n === statsSource)
-  )
-    statsSource = "all";
-  let scoped = list().filter(
-      (e) => statsSource === "all" || sourceKey(e) === statsSource,
-    ),
-    a = scoped
-      .filter((e) => active(e))
-      .reduce((s, e) => s + price(e, today()) * rate(e), 0),
+  let a = annual(),
     cats = Object.create(null);
-  for (let e of scoped.filter((e) => active(e))) {
+  for (let e of list().filter((e) => active(e))) {
     let c = e.category || "Uncategorised";
-    cats[c] = (cats[c] || 0) + (price(e, today()) * rate(e)) / 12;
+    cats[c] = (cats[c] || 0) + price(e, today()) * rate(e);
   }
   let months = Array.from({ length: 12 }, (_, i) => {
       let m = `${statsYear}-${String(i + 1).padStart(2, "0")}-01`,
-        p = payments(scoped, m, monthEnd(m));
+        p = payments(list(), m, monthEnd(m));
       return { m, amount: total(p), paid: total(p.filter((x) => x.paid)) };
     }),
     max = Math.max(1, ...months.map((x) => x.amount));
-  return `<h1>Statistics</h1>${sourceBreakdown()}<section class="card"><label>Filter statistics by payment source<select id="statsSource">${sourceOptions(statsSource)}</select></label><p class="muted">Past payments use the expense’s currently assigned source.</p></section><section class="card hero"><small>Average annual recurring cost</small><div class="big">${money(a)}</div><div class="grid"><div>Monthly<br><b>${money(a / 12)}</b></div><div>Weekly<br><b>${money((a * 7) / 365.2425)}</b></div></div></section><section class="card"><h2>Monthly average by category</h2>${
-    Object.entries(cats)
-      .sort((a, b) => b[1] - a[1])
-      .map(
-        ([c, v]) =>
-          `<div class="row"><span>${esc(c)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${a ? (v / (a / 12)) * 100 : 0}%"></i></div>`,
-      )
-      .join("") || '<p class="muted">No active expenses.</p>'
-  }</section><section class="card"><div class="row">${btn("‹", "year", "-1")}<h2>${statsYear}</h2>${btn("›", "year", "1")}</div><p>Scheduled total: <b>${money(months.reduce((s, x) => s + x.amount, 0))}</b><br>Confirmed paid: <b>${money(months.reduce((s, x) => s + x.paid, 0))}</b></p>${months.map((x) => `<div class="row"><span>${parse(x.m).toLocaleDateString("en-GB", { month: "short" })}</span><b>${money(x.amount)}</b></div><div class="bar"><i style="width:${(x.amount / max) * 100}%"></i></div>`).join("")}<p class="muted">Past scheduled payments are estimates unless confirmed. Unknown billing dates are excluded.</p></section>`;
+  return `<h1>Statistics</h1><section class="card hero"><small>Average annual recurring cost</small><div class="big">${money(a)}</div><div class="grid"><div>Monthly<br><b>${money(a / 12)}</b></div><div>Weekly<br><b>${money((a * 7) / 365.2425)}</b></div></div></section>${breakdown(
+    "Average by category",
+    Object.entries(cats).sort((a, b) => b[1] - a[1]),
+    categoryPeriod,
+    "categoryPeriod",
+  )}${breakdown(
+    "Average by payment source",
+    sourceTotals(list()).map(([k, v]) => [
+      k === "none" ? "Not specified" : k.slice(7),
+      v,
+    ]),
+    sourcePeriod,
+    "sourcePeriod",
+  )}<section class="card"><div class="row">${btn("‹", "year", "-1")}<h2>${statsYear}</h2>${btn("›", "year", "1")}</div><p>Scheduled total: <b>${money(months.reduce((s, x) => s + x.amount, 0))}</b><br>Confirmed paid: <b>${money(months.reduce((s, x) => s + x.paid, 0))}</b></p>${months.map((x) => `<div class="row"><span>${parse(x.m).toLocaleDateString("en-GB", { month: "short" })}</span><b>${money(x.amount)}</b></div><div class="bar"><i style="width:${(x.amount / max) * 100}%"></i></div>`).join("")}<p class="muted">Past scheduled payments are estimates unless confirmed. Unknown billing dates are excluded.</p></section>`;
 }
 const backups = createBackupTools({
   slug: "recur",
   name: "Recur",
-  version: "1.0.3",
+  version: "1.0.4",
   records: () => state.expenses,
   hasRecords: () => state.expenses.length > 0,
   snapshot,
@@ -341,7 +339,10 @@ async function action(el) {
     e = get(id),
     changed = false;
   if (a === "nav") {
-    if (page !== id) expandedExpenses.clear();
+    if (page !== id) {
+      expandedExpenses.clear();
+      homeMonthOpen = false;
+    }
     page = id;
     window.scrollTo(0, 0);
   } else if (a === "filter") {
@@ -418,6 +419,10 @@ document.addEventListener(
   "toggle",
   (ev) => {
     const el = ev.target;
+    if (el.id === "homeMonth" && el.isConnected) {
+      homeMonthOpen = el.open;
+      return;
+    }
     if (!el.matches?.("details[data-expense]") || !el.isConnected) return;
     if (el.open) expandedExpenses.add(el.dataset.expense);
     else expandedExpenses.delete(el.dataset.expense);
@@ -440,8 +445,9 @@ document.addEventListener("input", (ev) => {
 document.addEventListener("change", async (ev) => {
   let el = ev.target,
     s = state.settings;
-  if (el.id === "statsSource") {
-    statsSource = el.value;
+  if (el.id === "categoryPeriod" || el.id === "sourcePeriod") {
+    if (el.id === "categoryPeriod") categoryPeriod = el.value;
+    else sourcePeriod = el.value;
     render();
     return;
   }

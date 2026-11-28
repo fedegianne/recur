@@ -1,4 +1,4 @@
-# Recur v1.0.3
+# Recur v1.0.4
 Offline-first recurring expenses PWA. No build step or dependencies.
 
 ## Deploy
@@ -24,3 +24,10 @@ Optional payment source: choose an existing source or add a name. Sources are re
 
 ## v1.0.3
 Shared UltraGYM backup UI and device-local fingerprint metadata, separate About and Privacy & Analytics cards, no subscription reminders or persistent-storage requests. Existing backup files remain restore-compatible; emergency export status starts fresh on upgrade. Explicit versioned favicon uses the Recur app icon.
+
+## v1.0.4
+
+- Collapsible current calendar month on Home.
+- Annualised expense amounts in compact rows (one-time expenses show actual amount).
+- Annual overview first, independent period selectors for category and payment source breakdowns.
+- Removed statistics source filter; retained overall scheduled and confirmed yearly totals.

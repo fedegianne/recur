@@ -1,4 +1,4 @@
-const CACHE = "recur-v1.0.3";
+const CACHE = "recur-v1.0.4";
 const FILES = [
   "./",
   "./index.html",
@@ -6,7 +6,7 @@ const FILES = [
   "./model.js",
   "./backup.js",
   "./common-backup.js",
-  "./icon-192.png?v=1.0.3",
+  "./icon-192.png?v=1.0.4",
   "./app.js",
   "./manifest.json",
   "./icon-192.png",
