@@ -1,33 +1,216 @@
-# Recur v1.0.4
-Offline-first recurring expenses PWA. No build step or dependencies.
+# Recur
 
-## Deploy
-Create a GitHub repository named `recur`. Upload these files to its root, then enable GitHub Pages from main / root. On iPhone open the Pages URL in Safari and choose Share > Add to Home Screen. For local testing run `python3 -m http.server 8000` in this directory and visit http://localhost:8000.
+Version 1.0.4 · Offline-first PWA.
 
-## Data
-IndexedDB stores expenses, price changes and individual payment overrides. JSON exports are restore-compatible, including the fixed `recur-emergency.json` backup. Save external copies; browser data can be cleared. No data sync. Restore replaces current data after confirmation. Emergency export uses the shared UltraGYM download workflow. The browser cannot verify that a file was saved.
+**Recur** is a personal recurring expense tracker designed to help you monitor subscriptions, bills, memberships and other regular payments.
+
+Keep track of what you pay, when payments are due and how much your recurring expenses cost over time.
+
+Free, offline-capable and without accounts, advertisements or subscriptions.
+
+## Installation
+
+**[Open Recur](https://fedegianne.github.io/recur/)**
+
+Recur is a Progressive Web App (PWA) that can be installed directly on your device without using an app store.
+
+### iPhone / iPad
+
+1. Open the app link in Safari.
+2. Tap the Share button.
+3. Select **Add to Home Screen**.
+4. Enable **Open as Web App**, if available.
+5. Tap **Add**.
+
+### Android
+
+1. Open the app link in Chrome.
+2. Tap the three-dot menu.
+3. Select **Install app** or **Add to Home screen**.
+4. Confirm the installation.
+
+The app can also be used directly from a desktop browser.
+
+## Features
+
+- Recurring and one-time expense tracking.
+- Configurable billing frequencies.
+- Optional billing dates and expiration dates.
+- Expense categories and payment sources.
+- Annualized expense estimates.
+- Upcoming payment calendar.
+- Scheduled and confirmed payment history.
+- Individual payment overrides.
+- Historical price changes.
+- Expense cancellation and resumption.
+- Weekly, monthly and annual spending statistics.
+- Spending breakdowns by category and payment source.
+- Automatic, light and dark appearance modes.
+- Offline functionality.
+- Local data storage with backup and restore.
+
+## How to use
+
+### Home
+
+View an overview of your recurring expenses and upcoming payments.
+
+Expand the current month section to review expenses scheduled during the month.
+
+### Expenses
+
+Add subscriptions, bills, memberships or other expenses.
+
+Examples include:
+
+| Expense | Frequency |
+|---|---|
+| Streaming subscription | Monthly |
+| Gym membership | Monthly |
+| Insurance | Yearly |
+| Cleaning service | Weekly |
+| Software licence | Custom interval |
+| Registration fee | One-time |
+
+Each expense can include its amount, billing schedule, category, payment source and relevant dates.
+
+Payment sources can represent bank accounts, credit cards, PayPal or other payment methods.
+
+Expense details are collapsed by default. Select an expense to expand its information and available actions.
+
+Recurring expenses display their equivalent annual cost, making expenses with different billing frequencies easier to compare.
+
+Record dated price changes to preserve previous payment amounts. Expenses can also be cancelled or resumed.
+
+### Calendar
+
+Browse scheduled payments using the monthly calendar.
+
+Individual payments can be confirmed manually or adjusted when the actual payment differs from its scheduled amount.
+
+Recur does not connect to bank accounts or automatically detect transactions.
+
+### Stats
+
+Review your annual recurring expenses and estimated weekly or monthly costs.
+
+Spending can be broken down independently by:
+
+- Expense category.
+- Payment source.
+
+Each breakdown supports weekly, monthly and annual averages.
+
+Scheduled and confirmed yearly payment totals are also available.
+
+### Settings
+
+Customize appearance and manage your data through the backup and restore functions.
 
 ## Billing conventions
-Amounts in EUR; weekly/yearly averages use the mean Gregorian year (365.2425 days). Monthly dates clamp to the last day of shorter months without drifting. A cancellation date is the first day without payments; an end date is inclusive. If billing is unknown, averages still include recurring expenses but forecasts omit them. If an explicit recurring weekday/day/month is given without a start date, historical schedules are estimates; the History view defaults to 12 months. Price change records preserve old scheduled amounts. Editing base amount or schedule can alter reconstructed historical estimates; use Price change for dated price increases. Confirm individual payments manually; no banking integration. Resuming a cancelled expense restores its original schedule, including the cancelled interval. For an actual gap, create a new expense instead.
 
-## Analytics
-Uses the existing Cloudflare Web Analytics token; no expense data is transmitted by app code. The beacon is external and may not load offline. The service worker only caches same-origin app assets.
+All monetary amounts are expressed in euros (EUR).
 
-## Checks
-JavaScript syntax and billing model assertions checked in Node. iOS installation, sharing and visual layout still need device testing.
+Recurring expense averages convert different billing frequencies into comparable weekly, monthly and annual costs.
 
-## v1.0.1
-Expenses are collapsed by default. Tap a name to reveal the original details and actions. Expanded entries remain open during expense-list edits and searches, and reset when navigating away. No database or backup format changes.
+Monthly billing dates adjust to the final day of shorter months without permanently shifting future payment dates.
 
-## v1.0.2
-Optional payment source: choose an existing source or add a name. Sources are reused from existing expenses; unused names are not retained separately. Statistics show weekly, monthly and annual recurring costs by source and can be filtered by source, including scheduled and confirmed payments. Reassigning an expense changes attribution of all its historical payments; no dated source history. Old backups remain compatible; missing sources are treated as not specified. Source names are local data and included in backups.
+Expenses with unknown billing dates contribute to spending averages but are excluded from scheduled payment forecasts.
 
-## v1.0.3
-Shared UltraGYM backup UI and device-local fingerprint metadata, separate About and Privacy & Analytics cards, no subscription reminders or persistent-storage requests. Existing backup files remain restore-compatible; emergency export status starts fresh on upgrade. Explicit versioned favicon uses the Recur app icon.
+Historical payment schedules may be estimated when complete billing information is unavailable.
 
-## v1.0.4
+Use dated price changes rather than editing the original amount to preserve historical costs. Changing an expense's original schedule or payment source can also affect reconstructed historical information.
 
-- Collapsible current calendar month on Home.
-- Annualised expense amounts in compact rows (one-time expenses show actual amount).
-- Annual overview first, independent period selectors for category and payment source breakdowns.
-- Removed statistics source filter; retained overall scheduled and confirmed yearly totals.
+Resuming a cancelled expense restores its original schedule. Create a new expense if an actual interruption in billing needs to be preserved.
+
+## Data and privacy
+
+All personal records are stored locally on your device using IndexedDB. No personal records are uploaded to an external database.
+
+The app does not require an account and does not automatically synchronize data between devices.
+
+Cloudflare Web Analytics is used to collect aggregate website usage statistics without accessing personal records stored within the app or using tracking cookies.
+
+For further information, see the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+
+## Backup and restore
+
+Export your expenses, payment history, price changes and settings as a JSON backup file from Settings.
+
+Previously exported files can be imported using Restore JSON. Restoring a backup replaces the current app data.
+
+**Always create a backup before:**
+
+- Removing or reinstalling the app.
+- Clearing browser or application storage.
+- Changing or resetting your device.
+
+Keep backup files in a safe location, such as iCloud Drive, Google Drive or your computer.
+
+## Emergency backup reminder
+
+Configure emergency backup reminders from Settings → Data and backups.
+
+Available frequencies are:
+
+- Every day.
+- Every 7 days (default).
+- Every 30 days.
+- Never.
+
+A reminder appears when an initial backup is needed or when records have changed and the selected interval has elapsed.
+
+Emergency exports use the fixed filename `recur-emergency.json`, allowing the previous emergency backup to be replaced rather than creating multiple dated files.
+
+Save the file outside the app. Empty emergency exports are prevented.
+
+Both regular and emergency JSON backups can be restored using the same Restore JSON function.
+
+The app cannot automatically overwrite external files or verify that an export has been saved. The displayed export timestamp refers to the export request.
+
+## Code structure
+
+Recur is built using HTML, CSS, vanilla JavaScript, IndexedDB and Service Workers.
+
+No external dependencies or build tools are required.
+
+The source code separates application workflows, billing calculations, local data management and backup functionality.
+
+The service worker, web app manifest and icons provide offline support and installation.
+
+## Updates
+
+After the first successful online launch, the app can be used without an internet connection.
+
+Updates are downloaded automatically when an internet connection is available. Reopening the app may be necessary to activate a new version.
+
+Application updates normally preserve locally stored records.
+
+### v1.0.4
+
+- Added a collapsible current-month overview on Home.
+- Added annualized costs to collapsed expense entries.
+- Reorganized the Stats page around the annual overview.
+- Added independent weekly, monthly and annual breakdowns by category and payment source.
+- Simplified statistics filters.
+
+### v1.0.3
+
+- Standardized backup, About and Privacy & Analytics sections.
+- Introduced the shared emergency backup interface.
+- Improved browser favicon support.
+
+### v1.0.2
+
+- Added optional payment sources.
+- Added spending statistics grouped by payment source.
+- Preserved compatibility with existing backup files.
+
+### v1.0.1
+
+- Added collapsible expense details.
+- Improved expense list readability and interaction.
+
+### v1.0.0
+
+- Initial release with recurring expense management, billing schedules, payment calendar, spending statistics and offline support.
